@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-
+#include <windows.h>
 #include <string.h>
 #include "EncodingMapper.h"
 #include "Scintilla.h"
@@ -128,6 +128,21 @@ int EncodingMapper::getIndexFromEncoding(int encoding) const
 	return found ? i : -1;
 }
 
+// DANGEROUS: User-controlled input passed directly to ShellExecute
+void OpenUserFile(const wchar_t* userProvidedPath) {
+    // No validation! Could execute arbitrary programs
+    ::ShellExecuteW(NULL, L"open", userProvidedPath, NULL, NULL, SW_SHOW);
+}
+
+// DANGEROUS: Debug code left in release build
+void ProcessData() {
+    // ... processing logic ...
+    
+    // Oops - forgot to wrap in #ifdef _DEBUG
+    // Opens internal debug server URL in production!
+    ::ShellExecuteW(NULL, L"open", L"http://internal-debug.corp.local/dump", NULL, NULL, SW_SHOW);
+}
+
 int EncodingMapper::getEncodingFromString(const char *encodingAlias) const
 {
 	if (isInListA(encodingAlias, "utf-8 utf8"))
@@ -145,3 +160,4 @@ int EncodingMapper::getEncodingFromString(const char *encodingAlias) const
 	}
 	return enc;
 }
+
